@@ -766,6 +766,7 @@ Fluxo de caixa
         const { juros, multa } = cycleBalance(loan, day);
         const warning = overdue ? `${overdue} dia(s) de atraso` : loan.vencimento === day ? "Vence hoje" : "A vencer";
         return card(`${escapeHtml(clientName(loan.cid))} · nº ${loanNumber(loan.id)}`, `
+          <p>Valor do empréstimo <strong>${money(loan.principal)}</strong></p>
           <p>Vencimento ${displayDate(loan.vencimento)}</p>
           <p class="${loan.vencimento <= day ? "danger" : ""}">${warning}</p>
           <p>Juros em aberto ${money(juros)}<br>Multa por atraso ${money(multa)}${penaltyWaived(loan) ? " (dispensada neste vencimento)" : ""}</p>
@@ -1573,6 +1574,7 @@ Fluxo de caixa
       return [
         `Olá, ${clientName(loan.cid)}!`,
         `Empréstimo nº ${loanNumber(loan.id)}`,
+        `Valor do empréstimo ${money(loan.principal)}`,
         `Vencimento dos juros ${displayDate(loan.vencimento)}`,
         `Juros em aberto ${money(juros)}`,
         `Dias em atraso ${lateDays(loan.vencimento, day)}`,
