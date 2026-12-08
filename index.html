@@ -1,4 +1,4 @@
-2<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
@@ -699,9 +699,9 @@ Fluxo de caixa
         ${loan.quitado ? "" : `<p>Próximo vencimento ${displayDate(loan.vencimento)}</p>
           ${loan.jurosFixadosNoVencimento == null ? "" : `<p class="muted">Juros deste vencimento ${money(currentInterest(loan))}</p>`}
           ${principalEditor(loan)}
-${action("Editar juros", "edit-rate", loan.id)}
-${loanDateEditor(loan)}
-${action("Quitar principal", "settle", loan.id)}
+          ${action("Editar juros", "edit-rate", loan.id)}
+          ${loanDateEditor(loan)}
+          ${action("Quitar principal", "settle", loan.id)}`} `)).join("")
         || card("Empréstimos", "<p>Nenhum empréstimo cadastrado.</p>");
     }
 
@@ -1477,6 +1477,26 @@ ${action("Quitar principal", "settle", loan.id)}
       }
       const loan = records.emprestimos.find(item => item.id === number);
       if (!loan || loan.quitado) return;
+      if (name === "edit-rate") {
+        const input = prompt("Nova taxa de juros mensal (%):", String(loan.taxa / 100).replace(".", ","));
+        if (input === null) return;
+        const value = input.trim().replace(",", ".");
+        if (!/^\d+(?:\.\d{1,2})?$/.test(value) || Number(value) > 100) {
+          return setStatus("Informe uma taxa de 0 a 100%, com até duas casas decimais.", true);
+        }
+        const taxa = Math.round(Number(value) * 100);
+        if (taxa === loan.taxa) return setStatus("A taxa já está correta.");
+        const keeps = hasCurrentPayment(loan);
+        const effective = keeps ? dueDate(loan.data, loan.mesVencimento + 1) : loan.vencimento;
+        if (!confirm(`Alterar juros para ${(taxa / 100).toLocaleString("pt-BR")}% ao mês (${money(interest({...loan, taxa}))})? A nova taxa vale a partir de ${displayDate(effective)}. ${keeps ? "Os juros do vencimento com pagamento registrado serão mantidos. " : ""}Os pagamentos anteriores serão mantidos.`)) return;
+        return save(next => {
+          const target = next.emprestimos.find(item => item.id === loan.id);
+          if (!target || !active(target) || target.taxa !== loan.taxa) throw new Error("STALE");
+          if (hasCurrentPayment(target, next.pagamentos)) target.jurosFixadosNoVencimento = currentInterest(target);
+          else delete target.jurosFixadosNoVencimento;
+          target.taxa = taxa;
+        });
+      }
       if (name === "edit-principal" || name === "cancel-principal-edit") {
         loanDateEdit = 0;
         principalEdit = name === "edit-principal" ? {
