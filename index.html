@@ -699,8 +699,9 @@ Fluxo de caixa
         ${loan.quitado ? "" : `<p>Próximo vencimento ${displayDate(loan.vencimento)}</p>
           ${loan.jurosFixadosNoVencimento == null ? "" : `<p class="muted">Juros deste vencimento ${money(currentInterest(loan))}</p>`}
           ${principalEditor(loan)}
-          ${loanDateEditor(loan)}
-          ${action("Quitar principal", "settle", loan.id)}`}`)).join("")
+${action("Editar juros", "edit-rate", loan.id)}
+${loanDateEditor(loan)}
+${action("Quitar principal", "settle", loan.id)}
         || card("Empréstimos", "<p>Nenhum empréstimo cadastrado.</p>");
     }
 
