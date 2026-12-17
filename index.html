@@ -710,7 +710,7 @@ Fluxo de caixa
     }
 
     function loans() {
-            return records.emprestimos.map(loan => card(`Empréstimo nº ${loanNumber(loan.id)}`, `
+            return records.emprestimos.filter(active).map(loan => card(`Empréstimo nº ${loanNumber(loan.id)}`, `
         <p>${escapeHtml(clientName(loan.cid))} · Principal ${money(loan.principal)}</p>
         <p>Data do empréstimo ${displayDate(loan.data)}</p>
         <p>Juros mensais de ${(loan.taxa / 100).toLocaleString("pt-BR")}% · ${money(interest(loan))}</p>
